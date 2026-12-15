@@ -1,0 +1,37 @@
+name: Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  compose-and-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check bash syntax
+        run: bash -n scripts/*.sh
+      - name: Validate docker compose config
+        run: docker compose config -q
+      - name: Boot telemt container and verify liveness healthcheck
+        run: |
+          mkdir -p config/tlsfront
+          cp config/config.toml.example config/config.toml
+          sed -i 's/tls_emulation = true/tls_emulation = false/' config/config.toml
+          sudo chown -R 65532:65532 config
+          docker compose up -d
+          for i in $(seq 1 20); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' telemt 2>/dev/null || echo "starting")
+            echo "Attempt $i: health=$status"
+            if [ "$status" = "healthy" ]; then
+              docker compose down -v
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          docker compose down -v
+          exit 1
