@@ -1,0 +1,35 @@
+services:
+  telemt:
+    image: ghcr.io/telemt/telemt:3.5.17
+    container_name: telemt
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    working_dir: /run/telemt
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /run/telemt:rw,mode=1777,size=4m
+    volumes:
+      # Mount the directory (not a single file) so atomic config reloads and tlsfront/ cache work.
+      - ./config:/etc/telemt:rw
+    ports:
+      - "443:443/tcp"
+      # Never bind 9091 on 0.0.0.0: the local telemt API exposes user links without built-in auth.
+      - "127.0.0.1:9091:9091/tcp"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 262144
+    command:
+      - /etc/telemt/config.toml
+    healthcheck:
+      test: ["CMD", "/app/telemt", "healthcheck", "/etc/telemt/config.toml", "--mode", "liveness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

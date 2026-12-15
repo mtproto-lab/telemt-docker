@@ -1,0 +1,45 @@
+# Пример конфигурации telemt (Fake-TLS / ee).
+# Скопируйте в config/config.toml через ./scripts/init-config.sh и сгенерируйте свой 32-hex ключ.
+
+show_link = ["demo"]
+
+[general]
+fast_mode = true
+use_middle_proxy = true
+
+[general.modes]
+classic = false
+secure = false
+tls = true
+
+[server]
+port = 443
+listen_addr_ipv4 = "0.0.0.0"
+# Опционально: ограничение исходящего MSS (подбирается под целевые сети, влияет на скорость крупных файлов).
+# client_mss = 1360
+
+[server.api]
+enabled = true
+listen = "127.0.0.1:9091"
+whitelist = ["127.0.0.1/32", "::1/128"]
+
+[censorship]
+# В секции [censorship] указывается публичный домен с TLS 1.3 и ALPN h2.
+tls_domain = "example.com"
+mask = true
+tls_emulation = true
+tls_front_dir = "tlsfront"
+
+[access.users]
+# В [access.users] указывается ТОЛЬКО 32-hex ядро ключа (без префикса ee и без hex домена).
+demo = "0123456789abcdef0123456789abcdef"
+
+[access.user_max_tcp_conns]
+demo = 32
+
+[access.user_max_unique_ips]
+demo = 5
+
+[access.user_data_quota]
+# 50 GiB в байтах
+demo = 53687091200
