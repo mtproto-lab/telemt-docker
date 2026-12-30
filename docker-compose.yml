@@ -1,6 +1,6 @@
 services:
   telemt:
-    image: ghcr.io/telemt/telemt:3.5.17
+    image: ghcr.io/telemt/telemt:3.5.18
     container_name: telemt
     restart: unless-stopped
     user: "65532:65532"
