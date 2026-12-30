@@ -11,7 +11,7 @@ jobs:
   compose-and-scripts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check bash syntax
         run: bash -n scripts/*.sh
       - name: Validate docker compose config
